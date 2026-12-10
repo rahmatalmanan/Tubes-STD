@@ -1,15 +1,19 @@
 #include "kost.h"
 #include <iostream>
 
-using namespace std;
 
 void createList(ListKos &L) {
-    L.first = NULL;
+    L.first = nullptr;
 }
 
-// ==========================================
-// OPERASI WAJIB PARENT LIST (GEDUNG KOS)
-// ==========================================
+bool isEmptyParent(ListKos L) {
+    return L.first == nullptr;
+}
+
+bool isEmptyChild(adrParent P) {
+    return (P == nullptr || P->firstChild == nullptr);
+}
+
 
 adrParent createParent(string idKos, string namaKos, string alamat, int jumlahLantai) {
     adrParent P = new elmParent;
@@ -17,115 +21,105 @@ adrParent createParent(string idKos, string namaKos, string alamat, int jumlahLa
     P->info.namaKos = namaKos;
     P->info.alamat = alamat;
     P->info.jumlahLantai = jumlahLantai;
-    P->next = NULL;
-    P->firstChild = NULL;
+    P->next = nullptr;
+    P->firstChild = nullptr;
     return P;
 }
 
 adrParent findParent(ListKos L, string idKos) {
     adrParent P = L.first;
-    while (P != NULL) {
+    while (P != nullptr) {
         if (P->info.idKos == idKos) {
             return P;
         }
         P = P->next;
     }
-    return NULL;
+    return nullptr;
 }
 
-bool insertParent(ListKos &L, adrParent P) {
-    if (P == NULL) return false;
+void insertParent(ListKos &L, adrParent P) {
+    if (P == nullptr) return;
 
-    // Validasi 1: jumlahLantai minimal 1
     if (P->info.jumlahLantai < 1) {
         cout << "[Gagal] Jumlah lantai minimal harus 1.\n";
         delete P;
-        return false;
+        return;
     }
 
-    // Validasi 2: idKos tidak boleh duplikat
-    if (findParent(L, P->info.idKos) != NULL) {
+    if (findParent(L, P->info.idKos) != nullptr) {
         cout << "[Gagal] ID Kos '" << P->info.idKos << "' sudah terdaftar.\n";
         delete P;
-        return false;
+        return;
     }
 
-    // Insert Last ke Parent List
-    if (L.first == NULL) {
+    if (isEmptyParent(L)) {
         L.first = P;
     } else {
         adrParent Q = L.first;
-        while (Q->next != NULL) {
+        while (Q->next != nullptr) {
             Q = Q->next;
         }
         Q->next = P;
     }
-    return true;
+    cout << "[Sukses] Gedung kos '" << P->info.namaKos << "' berhasil ditambahkan.\n";
 }
 
-bool deleteParent(ListKos &L, string idKos) {
-    if (L.first == NULL) {
+void deleteParent(ListKos &L, string idKos) {
+    if (isEmptyParent(L)) {
         cout << "[Info] Daftar gedung kos masih kosong.\n";
-        return false;
+        return;
     }
 
     adrParent P = L.first;
-    adrParent prev = NULL;
+    adrParent prev = nullptr;
 
-    while (P != NULL && P->info.idKos != idKos) {
+    while (P != nullptr && P->info.idKos != idKos) {
         prev = P;
         P = P->next;
     }
 
-    if (P == NULL) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos dengan ID '" << idKos << "' tidak ditemukan.\n";
-        return false;
+        return;
     }
 
-    // Hapus seluruh Child (Kamar) milik gedung ini terlebih dahulu
     adrChild C = P->firstChild;
-    while (C != NULL) {
+    while (C != nullptr) {
         adrChild tempChild = C;
         C = C->next;
         delete tempChild;
     }
-    P->firstChild = NULL;
+    P->firstChild = nullptr;
 
-    // Lepaskan elemen Parent dari Parent List
-    if (prev == NULL) {
-        // Elemen pertama
+    if (prev == nullptr) {
         L.first = P->next;
     } else {
-        // Elemen tengah atau terakhir
         prev->next = P->next;
     }
 
+    cout << "[Sukses] Gedung kos '" << P->info.namaKos << "' beserta seluruh kamarnya berhasil dihapus.\n";
     delete P;
-    return true;
 }
 
 void printParent(ListKos L) {
-    if (L.first == NULL) {
+    if (isEmptyParent(L)) {
         cout << "[Info] Belum ada data gedung kos yang tersimpan.\n";
         return;
     }
 
-    cout << "\n================ DAFTAR GEDUNG KOS ================\n";
+    cout << "\n--- DAFTAR GEDUNG KOS ---\n";
     adrParent P = L.first;
     int no = 1;
-    while (P != NULL) {
+    while (P != nullptr) {
         cout << no++ << ". ID Kos        : " << P->info.idKos << endl;
         cout << "   Nama Kos      : " << P->info.namaKos << endl;
         cout << "   Alamat        : " << P->info.alamat << endl;
         cout << "   Jumlah Lantai : " << P->info.jumlahLantai << " lantai" << endl;
-        cout << "---------------------------------------------------\n";
+        cout << "-------------------------\n";
         P = P->next;
     }
 }
 
-// ==========================================
-// OPERASI WAJIB CHILD LIST (KAMAR)
-// ==========================================
 
 adrChild createChild(string nomorKamar, string namaPenyewa, int lantai, int hargaSewa, string statusKamar) {
     adrChild C = new elmChild;
@@ -134,125 +128,117 @@ adrChild createChild(string nomorKamar, string namaPenyewa, int lantai, int harg
     C->info.lantai = lantai;
     C->info.hargaSewa = hargaSewa;
     C->info.statusKamar = statusKamar;
-    C->next = NULL;
+    C->next = nullptr;
     return C;
 }
 
 adrChild findChild(adrParent P, string nomorKamar) {
-    if (P == NULL) return NULL;
+    if (isEmptyChild(P)) return nullptr;
 
     adrChild C = P->firstChild;
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.nomorKamar == nomorKamar) {
             return C;
         }
         C = C->next;
     }
-    return NULL;
+    return nullptr;
 }
 
-bool insertChild(adrParent P, adrChild C) {
-    if (P == NULL || C == NULL) return false;
+void insertChild(adrParent P, adrChild C) {
+    if (P == nullptr || C == nullptr) return;
 
-    // Validasi 1: nomorKamar tidak boleh duplikat dalam gedung yang sama
-    if (findChild(P, C->info.nomorKamar) != NULL) {
+    if (findChild(P, C->info.nomorKamar) != nullptr) {
         cout << "[Gagal] Kamar '" << C->info.nomorKamar << "' sudah ada di " << P->info.namaKos << ".\n";
         delete C;
-        return false;
+        return;
     }
 
-    // Validasi 2: lantai kamar harus antara 1 s.d. jumlahLantai gedung
     if (C->info.lantai < 1 || C->info.lantai > P->info.jumlahLantai) {
         cout << "[Gagal] Lantai kamar tidak valid (harus antara 1 s.d. " << P->info.jumlahLantai << ").\n";
         delete C;
-        return false;
+        return;
     }
 
-    // Validasi 3: hargaSewa harus > 0
     if (C->info.hargaSewa <= 0) {
         cout << "[Gagal] Harga sewa harus lebih besar dari 0.\n";
         delete C;
-        return false;
+        return;
     }
 
-    // Validasi 4: statusKamar hanya boleh "Kosong" atau "Terisi"
     if (C->info.statusKamar != "Kosong" && C->info.statusKamar != "Terisi") {
         cout << "[Gagal] Status kamar hanya boleh 'Kosong' atau 'Terisi'.\n";
         delete C;
-        return false;
+        return;
     }
 
-    // Validasi 5: konsistensi namaPenyewa dengan statusKamar
     if (C->info.statusKamar == "Kosong") {
         C->info.namaPenyewa = "-";
     } else if (C->info.statusKamar == "Terisi" && (C->info.namaPenyewa == "" || C->info.namaPenyewa == "-")) {
         cout << "[Gagal] Kamar berstatus 'Terisi' wajib memiliki nama penyewa.\n";
         delete C;
-        return false;
+        return;
     }
 
-    // Insert Last ke Child List milik Parent P
-    if (P->firstChild == NULL) {
+    if (isEmptyChild(P)) {
         P->firstChild = C;
     } else {
         adrChild Q = P->firstChild;
-        while (Q->next != NULL) {
+        while (Q->next != nullptr) {
             Q = Q->next;
         }
         Q->next = C;
     }
-    return true;
+    cout << "[Sukses] Kamar " << C->info.nomorKamar << " berhasil ditambahkan ke " << P->info.namaKos << ".\n";
 }
 
-bool deleteChild(adrParent P, string nomorKamar) {
-    if (P == NULL) {
+void deleteChild(adrParent P, string nomorKamar) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
-        return false;
+        return;
     }
-    if (P->firstChild == NULL) {
+    if (isEmptyChild(P)) {
         cout << "[Info] Belum ada kamar di " << P->info.namaKos << ".\n";
-        return false;
+        return;
     }
 
     adrChild C = P->firstChild;
-    adrChild prev = NULL;
+    adrChild prev = nullptr;
 
-    while (C != NULL && C->info.nomorKamar != nomorKamar) {
+    while (C != nullptr && C->info.nomorKamar != nomorKamar) {
         prev = C;
         C = C->next;
     }
 
-    if (C == NULL) {
+    if (C == nullptr) {
         cout << "[Info] Kamar '" << nomorKamar << "' tidak ditemukan di " << P->info.namaKos << ".\n";
-        return false;
+        return;
     }
 
-    if (prev == NULL) {
-        // Elemen pertama
+    if (prev == nullptr) {
         P->firstChild = C->next;
     } else {
-        // Elemen tengah atau terakhir
         prev->next = C->next;
     }
 
+    cout << "[Sukses] Kamar " << C->info.nomorKamar << " berhasil dihapus dari " << P->info.namaKos << ".\n";
     delete C;
-    return true;
 }
 
 void printChild(adrParent P) {
-    if (P == NULL) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
         return;
     }
 
     cout << "\n--- Daftar Kamar di " << P->info.namaKos << " (" << P->info.idKos << ") ---\n";
-    if (P->firstChild == NULL) {
+    if (isEmptyChild(P)) {
         cout << "  (Belum ada kamar yang terdaftar pada gedung ini)\n";
         return;
     }
 
     adrChild C = P->firstChild;
-    while (C != NULL) {
+    while (C != nullptr) {
         cout << "  - Kamar " << C->info.nomorKamar
              << " | Lantai " << C->info.lantai
              << " | Rp" << C->info.hargaSewa
@@ -262,31 +248,26 @@ void printChild(adrParent P) {
     }
 }
 
-// ==========================================
-// OPERASI WAJIB KESELURUHAN (PRINT ALL)
-// ==========================================
 
 void printAll(ListKos L) {
-    if (L.first == NULL) {
+    if (isEmptyParent(L)) {
         cout << "\n[Info] Data kos masih kosong.\n";
         return;
     }
 
-    cout << "\n===========================================================\n";
-    cout << "            SELURUH DATA GEDUNG KOS & KAMAR                \n";
-    cout << "===========================================================\n";
+    cout << "\n--- DATA GEDUNG KOS & KAMAR ---\n";
 
     adrParent P = L.first;
-    while (P != NULL) {
+    while (P != nullptr) {
         cout << "[GEDUNG] " << P->info.idKos << " - " << P->info.namaKos
              << " | Alamat: " << P->info.alamat
              << " | " << P->info.jumlahLantai << " Lantai\n";
 
-        if (P->firstChild == NULL) {
+        if (isEmptyChild(P)) {
             cout << "   -> (Belum ada kamar terdaftar)\n";
         } else {
             adrChild C = P->firstChild;
-            while (C != NULL) {
+            while (C != nullptr) {
                 cout << "   -> Kamar " << C->info.nomorKamar
                      << " (Lt." << C->info.lantai << ")"
                      << " | Rp" << C->info.hargaSewa
@@ -295,68 +276,65 @@ void printAll(ListKos L) {
                 C = C->next;
             }
         }
-        cout << "-----------------------------------------------------------\n";
+        cout << "-------------------------------\n";
         P = P->next;
     }
 }
 
-// ==========================================
-// FITUR TAMBAHAN
-// ==========================================
 
-void cariKamarKosong(adrParent P) {
-    if (P == NULL) {
+void searchKamarKosong(adrParent P) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
         return;
     }
 
     cout << "\n--- Kamar KOSONG di " << P->info.namaKos << " ---\n";
     adrChild C = P->firstChild;
-    bool ditemukan = false;
+    int found = 0;
 
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.statusKamar == "Kosong") {
             cout << "  - Kamar " << C->info.nomorKamar
                  << " | Lantai " << C->info.lantai
                  << " | Rp" << C->info.hargaSewa << endl;
-            ditemukan = true;
+            found = 1;
         }
         C = C->next;
     }
 
-    if (!ditemukan) {
+    if (found == 0) {
         cout << "  (Tidak ada kamar kosong di gedung ini)\n";
     }
 }
 
-void cariKamarTerisi(adrParent P) {
-    if (P == NULL) {
+void searchKamarTerisi(adrParent P) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
         return;
     }
 
     cout << "\n--- Kamar TERISI di " << P->info.namaKos << " ---\n";
     adrChild C = P->firstChild;
-    bool ditemukan = false;
+    int found = 0;
 
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.statusKamar == "Terisi") {
             cout << "  - Kamar " << C->info.nomorKamar
                  << " | Lantai " << C->info.lantai
                  << " | Rp" << C->info.hargaSewa
                  << " | Penyewa: " << C->info.namaPenyewa << endl;
-            ditemukan = true;
+            found = 1;
         }
         C = C->next;
     }
 
-    if (!ditemukan) {
+    if (found == 0) {
         cout << "  (Belum ada kamar yang terisi di gedung ini)\n";
     }
 }
 
-void filterKamarByLantai(adrParent P, int lantai) {
-    if (P == NULL) {
+void filterKamarLantai(adrParent P, int lantai) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
         return;
     }
@@ -368,70 +346,70 @@ void filterKamarByLantai(adrParent P, int lantai) {
 
     cout << "\n--- Kamar Lantai " << lantai << " di " << P->info.namaKos << " ---\n";
     adrChild C = P->firstChild;
-    bool ditemukan = false;
+    int found = 0;
 
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.lantai == lantai) {
             cout << "  - Kamar " << C->info.nomorKamar
                  << " | Rp" << C->info.hargaSewa
                  << " | Status: " << C->info.statusKamar
                  << " | Penyewa: " << C->info.namaPenyewa << endl;
-            ditemukan = true;
+            found = 1;
         }
         C = C->next;
     }
 
-    if (!ditemukan) {
+    if (found == 0) {
         cout << "  (Tidak ada data kamar pada lantai " << lantai << ")\n";
     }
 }
 
-int hitungKamarKosong(adrParent P) {
-    if (P == NULL) return 0;
-    int jumlah = 0;
+int countKamarKosong(adrParent P) {
+    if (isEmptyChild(P)) return 0;
+    int count = 0;
     adrChild C = P->firstChild;
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.statusKamar == "Kosong") {
-            jumlah++;
+            count++;
         }
         C = C->next;
     }
-    return jumlah;
+    return count;
 }
 
-int hitungKamarTerisi(adrParent P) {
-    if (P == NULL) return 0;
-    int jumlah = 0;
+int countKamarTerisi(adrParent P) {
+    if (isEmptyChild(P)) return 0;
+    int count = 0;
     adrChild C = P->firstChild;
-    while (C != NULL) {
+    while (C != nullptr) {
         if (C->info.statusKamar == "Terisi") {
-            jumlah++;
+            count++;
         }
         C = C->next;
     }
-    return jumlah;
+    return count;
 }
 
-bool updateStatusKamar(adrParent P, string nomorKamar, string statusBaru, string namaPenyewaBaru) {
-    if (P == NULL) {
+void updateStatusKamar(adrParent P, string nomorKamar, string statusBaru, string namaPenyewaBaru) {
+    if (P == nullptr) {
         cout << "[Info] Gedung kos tidak ditemukan.\n";
-        return false;
+        return;
     }
 
     adrChild C = findChild(P, nomorKamar);
-    if (C == NULL) {
+    if (C == nullptr) {
         cout << "[Info] Kamar '" << nomorKamar << "' tidak ditemukan di " << P->info.namaKos << ".\n";
-        return false;
+        return;
     }
 
     if (statusBaru != "Kosong" && statusBaru != "Terisi") {
         cout << "[Gagal] Status baru harus 'Kosong' atau 'Terisi'.\n";
-        return false;
+        return;
     }
 
     if (statusBaru == "Terisi" && (namaPenyewaBaru == "" || namaPenyewaBaru == "-")) {
         cout << "[Gagal] Nama penyewa wajib diisi jika status diubah menjadi 'Terisi'.\n";
-        return false;
+        return;
     }
 
     C->info.statusKamar = statusBaru;
@@ -440,30 +418,31 @@ bool updateStatusKamar(adrParent P, string nomorKamar, string statusBaru, string
     } else {
         C->info.namaPenyewa = namaPenyewaBaru;
     }
-    return true;
+    cout << "[Sukses] Status kamar " << C->info.nomorKamar << " berhasil diperbarui menjadi '" << statusBaru << "'.\n";
 }
 
-// ==========================================
-// DATA UJI OTOMATIS (3 PARENT & 6 CHILD)
-// ==========================================
 
 void loadDataDummy(ListKos &L) {
-    adrParent p1 = createParent("K001", "Kos Melati", "Jl. Sukabirus No. 12, Bandung", 3);
-    adrParent p2 = createParent("K002", "Kos Mawar", "Jl. Sukapura No. 8, Bandung", 2);
-    adrParent p3 = createParent("K003", "Kos Anggrek", "Jl. Bojongsoang No. 25, Bandung", 4);
+    adrParent p1 = createParent("K001", "Kos_Melati", "Jl_Sukabirus_12", 3);
+    adrParent p2 = createParent("K002", "Kos_Mawar", "Jl_Sukapura_8", 2);
+    adrParent p3 = createParent("K003", "Kos_Anggrek", "Jl_Bojongsoang_25", 4);
 
-    if (insertParent(L, p1)) {
-        insertChild(p1, createChild("101", "Budi", 1, 800000, "Terisi"));
-        insertChild(p1, createChild("201", "Andi", 2, 850000, "Terisi"));
-        insertChild(p1, createChild("202", "-", 2, 850000, "Kosong"));
-    }
+    L.first = p1;
+    p1->next = p2;
+    p2->next = p3;
 
-    if (insertParent(L, p2)) {
-        insertChild(p2, createChild("101", "Siti", 1, 750000, "Terisi"));
-        insertChild(p2, createChild("201", "-", 2, 800000, "Kosong"));
-    }
+    adrChild c1 = createChild("101", "Budi", 1, 800000, "Terisi");
+    adrChild c2 = createChild("201", "Andi", 2, 850000, "Terisi");
+    adrChild c3 = createChild("202", "-", 2, 850000, "Kosong");
+    p1->firstChild = c1;
+    c1->next = c2;
+    c2->next = c3;
 
-    if (insertParent(L, p3)) {
-        insertChild(p3, createChild("301", "Rina", 3, 950000, "Terisi"));
-    }
+    adrChild c4 = createChild("101", "Siti", 1, 750000, "Terisi");
+    adrChild c5 = createChild("201", "-", 2, 800000, "Kosong");
+    p2->firstChild = c4;
+    c4->next = c5;
+
+    adrChild c6 = createChild("301", "Rina", 3, 950000, "Terisi");
+    p3->firstChild = c6;
 }
