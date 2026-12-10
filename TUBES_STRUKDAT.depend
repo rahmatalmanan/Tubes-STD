@@ -1,0 +1,14 @@
+# depslib dependency file v1.0
+1796620432 source:c:\users\acer\onedrive\documents\tubes_strukdat\kost.cpp
+	"kost.h"
+	<iostream>
+
+1796620575 c:\users\acer\onedrive\documents\tubes_strukdat\kost.h
+	<iostream>
+	<string>
+
+1796620579 source:c:\users\acer\onedrive\documents\tubes_strukdat\main.cpp
+	<iostream>
+	<limits>
+	"kost.h"
+
