@@ -3,6 +3,7 @@
 #include "kost.h"
 using namespace std;
 
+// Validasi input angka menggunakan string & loop dasar
 int inputInt(string prompt) {
     string input;
     while (1) {
@@ -29,6 +30,7 @@ int inputInt(string prompt) {
     }
 }
 
+// Validasi ID Kos: 1 huruf kapital di awal + tepat 3 digit angka (contoh: K001)
 string inputIdKos(string prompt) {
     string id;
     while (1) {

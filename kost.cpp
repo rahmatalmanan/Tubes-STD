@@ -1,6 +1,9 @@
 #include "kost.h"
 #include <iostream>
 
+// ------------------------------------------
+// INISIALISASI & CEK KOSONG
+// ------------------------------------------
 
 void createList(ListKos &L) {
     L.first = nullptr;
@@ -14,6 +17,9 @@ bool isEmptyChild(adrParent P) {
     return (P == nullptr || P->firstChild == nullptr);
 }
 
+// ------------------------------------------
+// OPERASI WAJIB PARENT LIST (GEDUNG KOS)
+// ------------------------------------------
 
 adrParent createParent(string idKos, string namaKos, string alamat, int jumlahLantai) {
     adrParent P = new elmParent;
@@ -40,18 +46,21 @@ adrParent findParent(ListKos L, string idKos) {
 void insertParent(ListKos &L, adrParent P) {
     if (P == nullptr) return;
 
+    // Validasi 1: jumlahLantai minimal 1
     if (P->info.jumlahLantai < 1) {
         cout << "[Gagal] Jumlah lantai minimal harus 1.\n";
         delete P;
         return;
     }
 
+    // Validasi 2: idKos tidak boleh duplikat
     if (findParent(L, P->info.idKos) != nullptr) {
         cout << "[Gagal] ID Kos '" << P->info.idKos << "' sudah terdaftar.\n";
         delete P;
         return;
     }
 
+    // Insert Last ke Parent List
     if (isEmptyParent(L)) {
         L.first = P;
     } else {
@@ -83,6 +92,7 @@ void deleteParent(ListKos &L, string idKos) {
         return;
     }
 
+    // Hapus seluruh Child (Kamar) milik gedung ini terlebih dahulu
     adrChild C = P->firstChild;
     while (C != nullptr) {
         adrChild tempChild = C;
@@ -91,6 +101,7 @@ void deleteParent(ListKos &L, string idKos) {
     }
     P->firstChild = nullptr;
 
+    // Lepaskan elemen Parent dari Parent List
     if (prev == nullptr) {
         L.first = P->next;
     } else {
@@ -120,6 +131,9 @@ void printParent(ListKos L) {
     }
 }
 
+// ------------------------------------------
+// OPERASI WAJIB CHILD LIST (KAMAR)
+// ------------------------------------------
 
 adrChild createChild(string nomorKamar, string namaPenyewa, int lantai, int hargaSewa, string statusKamar) {
     adrChild C = new elmChild;
@@ -148,30 +162,35 @@ adrChild findChild(adrParent P, string nomorKamar) {
 void insertChild(adrParent P, adrChild C) {
     if (P == nullptr || C == nullptr) return;
 
+    // Validasi 1: nomorKamar tidak boleh duplikat dalam gedung yang sama
     if (findChild(P, C->info.nomorKamar) != nullptr) {
         cout << "[Gagal] Kamar '" << C->info.nomorKamar << "' sudah ada di " << P->info.namaKos << ".\n";
         delete C;
         return;
     }
 
+    // Validasi 2: lantai kamar harus antara 1 s.d. jumlahLantai gedung
     if (C->info.lantai < 1 || C->info.lantai > P->info.jumlahLantai) {
         cout << "[Gagal] Lantai kamar tidak valid (harus antara 1 s.d. " << P->info.jumlahLantai << ").\n";
         delete C;
         return;
     }
 
+    // Validasi 3: hargaSewa harus > 0
     if (C->info.hargaSewa <= 0) {
         cout << "[Gagal] Harga sewa harus lebih besar dari 0.\n";
         delete C;
         return;
     }
 
+    // Validasi 4: statusKamar hanya boleh "Kosong" atau "Terisi"
     if (C->info.statusKamar != "Kosong" && C->info.statusKamar != "Terisi") {
         cout << "[Gagal] Status kamar hanya boleh 'Kosong' atau 'Terisi'.\n";
         delete C;
         return;
     }
 
+    // Validasi 5: konsistensi namaPenyewa dengan statusKamar
     if (C->info.statusKamar == "Kosong") {
         C->info.namaPenyewa = "-";
     } else if (C->info.statusKamar == "Terisi" && (C->info.namaPenyewa == "" || C->info.namaPenyewa == "-")) {
@@ -180,6 +199,7 @@ void insertChild(adrParent P, adrChild C) {
         return;
     }
 
+    // Insert Last ke Child List milik Parent P
     if (isEmptyChild(P)) {
         P->firstChild = C;
     } else {
@@ -248,6 +268,9 @@ void printChild(adrParent P) {
     }
 }
 
+// ------------------------------------------
+// OPERASI WAJIB KESELURUHAN (PRINT ALL)
+// ------------------------------------------
 
 void printAll(ListKos L) {
     if (isEmptyParent(L)) {
@@ -281,6 +304,9 @@ void printAll(ListKos L) {
     }
 }
 
+// ------------------------------------------
+// FITUR TAMBAHAN
+// ------------------------------------------
 
 void searchKamarKosong(adrParent P) {
     if (P == nullptr) {
@@ -421,6 +447,9 @@ void updateStatusKamar(adrParent P, string nomorKamar, string statusBaru, string
     cout << "[Sukses] Status kamar " << C->info.nomorKamar << " berhasil diperbarui menjadi '" << statusBaru << "'.\n";
 }
 
+// ------------------------------------------
+// DATA UJI OTOMATIS (3 PARENT & 6 CHILD)
+// ------------------------------------------
 
 void loadDataDummy(ListKos &L) {
     adrParent p1 = createParent("K001", "Kos_Melati", "Jl_Sukabirus_12", 3);
