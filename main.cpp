@@ -3,18 +3,21 @@
 #include "kost.h"
 using namespace std;
 
-// Validasi input angka menggunakan string & loop dasar
 int inputInt(string prompt) {
     string input;
     while (1) {
         cout << prompt;
-        cin >> input;
+        getline(cin, input);
 
         int valid = 1;
-        for (int i = 0; i < (int)input.length(); i++) {
-            if (input[i] < '0' || input[i] > '9') {
-                valid = 0;
-                break;
+        if (input.length() == 0) {
+            valid = 0;
+        } else {
+            for (int i = 0; i < (int)input.length(); i++) {
+                if (input[i] < '0' || input[i] > '9') {
+                    valid = 0;
+                    break;
+                }
             }
         }
 
@@ -25,17 +28,20 @@ int inputInt(string prompt) {
             }
             return nilai;
         } else {
-            cout << "[Error] Input harus berupa angka (tanpa huruf). Coba lagi.\n";
+            cout << "[Error] Input harus berupa angka (tanpa huruf/spasi). Coba lagi.\n";
         }
     }
 }
 
-// Validasi ID Kos: 1 huruf kapital di awal + tepat 3 digit angka (contoh: K001)
 string inputIdKos(string prompt) {
     string id;
     while (1) {
         cout << prompt;
-        cin >> id;
+        getline(cin, id);
+
+        if (id == "0") {
+            return "0";
+        }
 
         int valid = 1;
         if (id.length() != 4) {
@@ -54,7 +60,7 @@ string inputIdKos(string prompt) {
         if (valid == 1) {
             return id;
         } else {
-            cout << "[Error] Format ID Kos tidak valid! Gunakan 1 huruf kapital diikuti tepat 3 angka (contoh: K001).\n";
+            cout << "[Error] Format ID Kos tidak valid! Gunakan 1 huruf kapital diikuti tepat 3 angka (contoh: K001) atau ketik 0 untuk batal.\n";
         }
     }
 }
@@ -75,13 +81,16 @@ void tampilkanMenu() {
     cout << "12. Filter Kamar Berdasarkan Lantai\n";
     cout << "13. Rekapitulasi Jumlah Kamar Kosong & Terisi\n";
     cout << "14. Update Status Kamar (Masuk / Keluar Penyewa)\n";
+    cout << "15. Urutkan Kamar Berdasarkan Nama Penyewa (A-Z)\n";
+    cout << "16. Cari Kamar Berdasarkan Nama Penyewa\n";
     cout << "0. Keluar\n";
+    cout << "---------------------\n";
 }
 
 int main() {
     ListKos L;
     createList(L);
-    loadDataDummy(L); // Data uji awal otomatis terisi
+    loadDataDummy(L);
 
     int pilihan;
     string idKos, namaKos, alamat, nomorKamar, namaPenyewa, statusKamar;
@@ -93,13 +102,32 @@ int main() {
 
         switch (pilihan) {
             case 1: {
-                cout << "\n--- Tambah Gedung Kos ---\n";
-                idKos = inputIdKos("ID Kos (misal K001)             : ");
-                cout << "Nama Kos (gunakan _ jika spasi) : ";
-                cin >> namaKos;
-                cout << "Alamat (gunakan _ jika spasi)   : ";
-                cin >> alamat;
-                jumlahLantai = inputInt("Jumlah Lantai                   : ");
+                cout << "\n--- Tambah Gedung Kos (Ketik 0 untuk batal) ---\n";
+                idKos = inputIdKos("ID Kos (misal K001) : ");
+                if (idKos == "0") {
+                    cout << "[Batal] Kembali ke menu utama.\n";
+                    break;
+                }
+
+                cout << "Nama Kos            : ";
+                getline(cin, namaKos);
+                if (namaKos == "0") {
+                    cout << "[Batal] Kembali ke menu utama.\n";
+                    break;
+                }
+
+                cout << "Alamat              : ";
+                getline(cin, alamat);
+                if (alamat == "0") {
+                    cout << "[Batal] Kembali ke menu utama.\n";
+                    break;
+                }
+
+                jumlahLantai = inputInt("Jumlah Lantai       : ");
+                if (jumlahLantai == 0) {
+                    cout << "[Batal] Kembali ke menu utama.\n";
+                    break;
+                }
 
                 adrParent P = createParent(idKos, namaKos, alamat, jumlahLantai);
                 insertParent(L, P);
@@ -108,7 +136,7 @@ int main() {
             case 2: {
                 cout << "\n--- Cari Gedung Kos ---\n";
                 cout << "Masukkan ID Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
 
                 adrParent P = findParent(L, idKos);
                 if (P != nullptr) {
@@ -125,7 +153,7 @@ int main() {
             case 3: {
                 cout << "\n--- Hapus Gedung Kos ---\n";
                 cout << "Masukkan ID Kos yang akan dihapus: ";
-                cin >> idKos;
+                getline(cin, idKos);
 
                 deleteParent(L, idKos);
                 break;
@@ -137,7 +165,7 @@ int main() {
             case 5: {
                 cout << "\n--- Tambah Kamar ---\n";
                 cout << "Masukkan ID Gedung Kos tujuan: ";
-                cin >> idKos;
+                getline(cin, idKos);
 
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
@@ -146,7 +174,7 @@ int main() {
                     cout << "Menambahkan kamar ke: " << P->info.namaKos
                          << " (1 s.d. " << P->info.jumlahLantai << " lantai)\n";
                     cout << "Nomor Kamar   : ";
-                    cin >> nomorKamar;
+                    getline(cin, nomorKamar);
                     lantai = inputInt("Lantai Kamar  : ");
                     hargaSewa = inputInt("Harga Sewa    : ");
                     pilStatus = inputInt("Status (1 = Kosong, 2 = Terisi): ");
@@ -156,8 +184,8 @@ int main() {
                         namaPenyewa = "-";
                     } else if (pilStatus == 2) {
                         statusKamar = "Terisi";
-                        cout << "Nama Penyewa (gunakan _ jika spasi): ";
-                        cin >> namaPenyewa;
+                        cout << "Nama Penyewa  : ";
+                        getline(cin, namaPenyewa);
                     } else {
                         statusKamar = "Invalid";
                         namaPenyewa = "-";
@@ -171,14 +199,14 @@ int main() {
             case 6: {
                 cout << "\n--- Cari Kamar ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
 
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
                     cout << "[Info] Gedung kos tidak ditemukan.\n";
                 } else {
                     cout << "Masukkan Nomor Kamar: ";
-                    cin >> nomorKamar;
+                    getline(cin, nomorKamar);
                     adrChild C = findChild(P, nomorKamar);
                     if (C != nullptr) {
                         cout << "[Ditemukan di " << P->info.namaKos << "]\n";
@@ -196,14 +224,14 @@ int main() {
             case 7: {
                 cout << "\n--- Hapus Kamar ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
 
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
                     cout << "[Info] Gedung kos tidak ditemukan.\n";
                 } else {
                     cout << "Masukkan Nomor Kamar yang akan dihapus: ";
-                    cin >> nomorKamar;
+                    getline(cin, nomorKamar);
                     deleteChild(P, nomorKamar);
                 }
                 break;
@@ -211,7 +239,7 @@ int main() {
             case 8: {
                 cout << "\n--- Tampilkan Kamar per Gedung ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 printChild(findParent(L, idKos));
                 break;
             }
@@ -222,21 +250,21 @@ int main() {
             case 10: {
                 cout << "\n--- Cari Kamar Kosong ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 searchKamarKosong(findParent(L, idKos));
                 break;
             }
             case 11: {
                 cout << "\n--- Cari Kamar Terisi ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 searchKamarTerisi(findParent(L, idKos));
                 break;
             }
             case 12: {
                 cout << "\n--- Filter Kamar Berdasarkan Lantai ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
                     cout << "[Info] Gedung kos tidak ditemukan.\n";
@@ -249,7 +277,7 @@ int main() {
             case 13: {
                 cout << "\n--- Rekapitulasi Kamar ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
                     cout << "[Info] Gedung kos tidak ditemukan.\n";
@@ -266,13 +294,13 @@ int main() {
             case 14: {
                 cout << "\n--- Update Status Kamar ---\n";
                 cout << "Masukkan ID Gedung Kos: ";
-                cin >> idKos;
+                getline(cin, idKos);
                 adrParent P = findParent(L, idKos);
                 if (P == nullptr) {
                     cout << "[Info] Gedung kos tidak ditemukan.\n";
                 } else {
                     cout << "Masukkan Nomor Kamar: ";
-                    cin >> nomorKamar;
+                    getline(cin, nomorKamar);
 
                     if (findChild(P, nomorKamar) == nullptr) {
                         cout << "[Info] Kamar '" << nomorKamar << "' tidak ditemukan di " << P->info.namaKos << ".\n";
@@ -284,8 +312,8 @@ int main() {
                             namaPenyewa = "-";
                         } else if (pilStatus == 2) {
                             statusKamar = "Terisi";
-                            cout << "Nama Penyewa Baru (gunakan _ jika spasi): ";
-                            cin >> namaPenyewa;
+                            cout << "Nama Penyewa Baru: ";
+                            getline(cin, namaPenyewa);
                         } else {
                             statusKamar = "Invalid";
                             namaPenyewa = "-";
@@ -294,6 +322,20 @@ int main() {
                         updateStatusKamar(P, nomorKamar, statusKamar, namaPenyewa);
                     }
                 }
+                break;
+            }
+            case 15: {
+                cout << "\n--- Urutkan Kamar Berdasarkan Nama Penyewa ---\n";
+                cout << "Masukkan ID Gedung Kos: ";
+                getline(cin, idKos);
+                sortKamarByNamaPenyewa(findParent(L, idKos));
+                break;
+            }
+            case 16: {
+                cout << "\n--- Cari Berdasarkan Nama Penyewa ---\n";
+                cout << "Masukkan Nama Penyewa: ";
+                getline(cin, namaPenyewa);
+                searchByNamaPenyewa(L, namaPenyewa);
                 break;
             }
             case 0: {
